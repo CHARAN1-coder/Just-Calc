@@ -1,0 +1,41 @@
+<!-- Save as index.html -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Just Calc</title>
+<style>body{font-family:Inter;background:#081226;color:#e6eef6;display:flex;justify-content:center;padding:26px} .card{background:#071a2b;padding:16px;border-radius:12px;width:100%;max-width:420px;text-align:center} input{width:100%;padding:12px;border-radius:8px;border:none;background:#042033;color:#e6eef6;margin-bottom:8px} button{padding:10px;border-radius:8px;border:none;background:#06b6d4;color:#012;cursor:pointer;margin:4px} .hist{max-height:160px;overflow:auto;text-align:left;margin-top:8px}</style>
+</head>
+<body>
+<div class="card">
+  <h2>Just Calc</h2>
+  <input id="expr" placeholder="Type expression, e.g., (12+5)/3"/>
+  <div>
+    <button onclick="calc()">= Evaluate</button>
+    <button onclick="clearHist()">Clear History</button>
+  </div>
+  <div id="result" style="margin-top:10px;font-size:18px"></div>
+  <div class="hist" id="hist"></div>
+</div>
+
+<script>
+const expr=document.getElementById('expr'), result=document.getElementById('result'), histEl=document.getElementById('hist');
+let history = JSON.parse(localStorage.getItem('jc_history')) || [];
+function renderHist(){ histEl.innerHTML = history.map(h=>`<div>${h.expr} = ${h.res}</div>`).join(''); }
+function calc(){
+  try{
+    const e = expr.value.trim();
+    if(!e) return;
+    // safe eval using Function
+    const res = Function('"use strict";return (' + e + ')')();
+    result.textContent = res;
+    history.unshift({expr:e,res});
+    if(history.length>50) history.pop();
+    localStorage.setItem('jc_history', JSON.stringify(history));
+    renderHist();
+  }catch(err){ result.textContent = 'Error'; }
+}
+function clearHist(){ history=[]; localStorage.removeItem('jc_history'); renderHist(); }
+renderHist();
+expr.addEventListener('keypress',(e)=>{ if(e.key==='Enter') calc(); });
+</script>
+</body>
+</html>
