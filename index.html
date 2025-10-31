@@ -1,41 +1,55 @@
-<!-- Save as index.html -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Just Calc</title>
-<style>body{font-family:Inter;background:#081226;color:#e6eef6;display:flex;justify-content:center;padding:26px} .card{background:#071a2b;padding:16px;border-radius:12px;width:100%;max-width:420px;text-align:center} input{width:100%;padding:12px;border-radius:8px;border:none;background:#042033;color:#e6eef6;margin-bottom:8px} button{padding:10px;border-radius:8px;border:none;background:#06b6d4;color:#012;cursor:pointer;margin:4px} .hist{max-height:160px;overflow:auto;text-align:left;margin-top:8px}</style>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Just Calc — Smart Calculator</title>
+<style>
+  :root{
+    --bg:#071026; --panel:#0b2233; --accent:#06b6d4; --muted:#9fb4d9;
+    --button:#0f3a4a; --button-hover:#125b6b;
+  }
+  *{box-sizing:border-box;font-family:Inter, system-ui, Arial}
+  body{margin:0;background:linear-gradient(180deg,var(--bg),#021022);color:#e6eef6;display:flex;justify-content:center;align-items:center;height:100vh;padding:16px}
+  .app{width:100%;max-width:420px;background:var(--panel);border-radius:14px;padding:18px;box-shadow:0 18px 50px rgba(2,6,23,0.7)}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  h1{font-size:18px;color:var(--accent);margin:0}
+  .display{background:#042033;padding:12px;border-radius:10px;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  #expr{font-size:18px;color:#cfe7ff;word-break:break-all;min-height:20px}
+  #result{font-size:22px;color:#fff;font-weight:700}
+  .controls{display:flex;gap:8px;align-items:center;margin-top:10px;margin-bottom:10px}
+  .degRad{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:6px 8px;border-radius:10px;color:var(--muted);cursor:pointer}
+  .degRad.active{border-color:var(--accent);color:var(--accent);box-shadow:0 6px 18px rgba(6,182,212,0.08)}
+  .btn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  button.key{background:var(--button);border:none;padding:12px;border-radius:10px;color:#dff6fb;font-weight:600;font-size:16px;cursor:pointer}
+  button.key:hover{background:var(--button-hover)}
+  .key.op{background:#10404f}
+  .key.accent{background:linear-gradient(135deg,var(--accent),#3b82f6);color:#001}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .history{margin-top:12px;background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;max-height:140px;overflow:auto}
+  .history-item{display:flex;justify-content:space-between;padding:6px 8px;border-radius:6px;color:#cfe7ff;margin-bottom:6px;background:rgba(255,255,255,0.01)}
+  .small{font-size:12px;color:var(--muted)}
+  .footer{margin-top:10px;font-size:12px;color:var(--muted);text-align:center}
+  @media (max-width:420px){ .app{padding:12px} .btn-grid button{padding:10px;font-size:14px} }
+</style>
 </head>
 <body>
-<div class="card">
-  <h2>Just Calc</h2>
-  <input id="expr" placeholder="Type expression, e.g., (12+5)/3"/>
-  <div>
-    <button onclick="calc()">= Evaluate</button>
-    <button onclick="clearHist()">Clear History</button>
-  </div>
-  <div id="result" style="margin-top:10px;font-size:18px"></div>
-  <div class="hist" id="hist"></div>
-</div>
+  <div class="app" role="application" aria-label="Just Calc">
+    <header>
+      <h1>Just Calc — Smart Calculator</h1>
+      <div class="small">Degrees / Radians</div>
+    </header>
 
-<script>
-const expr=document.getElementById('expr'), result=document.getElementById('result'), histEl=document.getElementById('hist');
-let history = JSON.parse(localStorage.getItem('jc_history')) || [];
-function renderHist(){ histEl.innerHTML = history.map(h=>`<div>${h.expr} = ${h.res}</div>`).join(''); }
-function calc(){
-  try{
-    const e = expr.value.trim();
-    if(!e) return;
-    // safe eval using Function
-    const res = Function('"use strict";return (' + e + ')')();
-    result.textContent = res;
-    history.unshift({expr:e,res});
-    if(history.length>50) history.pop();
-    localStorage.setItem('jc_history', JSON.stringify(history));
-    renderHist();
-  }catch(err){ result.textContent = 'Error'; }
-}
-function clearHist(){ history=[]; localStorage.removeItem('jc_history'); renderHist(); }
-renderHist();
-expr.addEventListener('keypress',(e)=>{ if(e.key==='Enter') calc(); });
-</script>
-</body>
-</html>
+    <div class="display" aria-live="polite">
+      <div id="expr" aria-label="expression">0</div>
+      <div id="result" aria-label="result">0</div>
+    </div>
+
+    <div class="controls">
+      <button id="degBtn" class="degRad active" title="Use Degrees (toggle)">DEG</button>
+      <button id="radBtn" class="degRad" title="Use Radians (toggle)">RAD</button>
+      <div style="flex:1"></div>
+      <button id="clearHistory" class="degRad" title="Clear history">Clear History</button>
+    </div>
+
+    <div class="btn-grid" aria-hidden="false">
